@@ -1,37 +1,30 @@
-"""Alarm clock text after the fifth snooze."""
 import os
 from pathlib import Path
 
 LINE = (
-    "Fifth snooze. 7:15. Last night you laid out gym clothes, set me "
-    "for 6:30. I've filed that person as missing. Kettle, stand down."
+    "7:15, fifth snooze: I've cancelled the shower, breakfast's a banana "
+    "at a red light, and yesterday's shirt is on sniff-test probation."
 )
 
 
-def targets():
-    seen = []
+def output_folders():
+    folders = []
     env_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
-    candidates = []
     if env_dir:
-        candidates.append(Path(env_dir) / "entry.txt")
-    candidates.append(Path("/output/entry.txt"))
-    candidates.append(Path.cwd() / "output" / "entry.txt")
-    candidates.append(Path(__file__).resolve().parent / "output" / "entry.txt")
-    for path in candidates:
-        key = str(path)
-        if key not in seen:
-            seen.append(key)
-            yield path
+        folders.append(Path(env_dir))
+    folders.extend([Path("/output"), Path("./output")])
+    # Keep order, drop repeats if the env var points at a fallback.
+    return list(dict.fromkeys(folders))
 
 
-def main():
-    for path in targets():
+def write_entry():
+    for folder in output_folders():
         try:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(LINE, encoding="utf-8")
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / "entry.txt").write_text(LINE, encoding="utf-8")
         except OSError:
             continue
 
 
 if __name__ == "__main__":
-    main()
+    write_entry()
